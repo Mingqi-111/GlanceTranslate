@@ -1,0 +1,24 @@
+# Local secrets & API keys (never commit!)
+secrets.json
+.env
+.env.*
+*.key
+*.pem
+*.p12
+
+# Build & release artifacts
+*.app/
+*.dmg
+*.zip
+dist/
+build/
+.build/
+*.iconset/
+
+# macOS & logs
+.DS_Store
+*.log
+*.swp
+*.swo
+.vscode/
+.idea/
