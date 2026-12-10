@@ -65,6 +65,7 @@ open /Applications/GlanceTranslate.app
 - 本软件**不包含任何自有服务器或埋点统计**。
 - 你的智谱 / OpenAI API Key 仅保存在本机 `~/Library/Application Support/GlanceTranslate/secrets.json`（文件权限严格限制为 `0600`，仅当前用户可读写），**绝不会写入代码仓库或应用包内**。
 - 仅当你主动配置 API Key 并处于联网状态时，划选的英文文本才会由你的 Mac 直接通过 HTTPS 发送到你指定的接口地址；离线模式下所有翻译 100% 在本机完成。
+- 本地诊断日志 `~/Library/Logs/GlanceTranslate.log` 只记录事件与文本长度等元数据，**不记录划选文本或译文内容**，每次启动时清空。
 
 ---
 
