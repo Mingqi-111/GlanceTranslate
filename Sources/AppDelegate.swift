@@ -254,11 +254,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 targetLanguage: self.settings.targetLanguage,
                 maxCharacters: AppSettings.maxInputCharacters
             ) else {
-                DebugLog.write("filtered out rawText=\(String(rawText.prefix(40)))")
+                DebugLog.write("filtered out rawLen=\(rawText.count)")
                 return
             }
 
-            DebugLog.write("translating len=\(prepared.text.count) preview=\(String(prepared.text.prefix(40)))")
+            DebugLog.write("translating len=\(prepared.text.count)")
 
             // Skip redundant re-trigger if HUD is already open displaying this exact text
             if self.hudController.isVisible && self.hudController.viewModel.sourceText == prepared.text {
