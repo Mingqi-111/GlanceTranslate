@@ -8,6 +8,8 @@ SRC_DIR="$ROOT_DIR/Sources"
 # Version can be overridden (e.g. by CI from a git tag): APP_VERSION=1.2.0 ./build.sh
 APP_VERSION="${APP_VERSION:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
+# Headless TranslationSession(installedSource:target:) requires macOS 26.
+MIN_MACOS="26.0"
 
 # Remove any stale workspace copy so macOS TCC only sees a single bundle path
 rm -rf "$ROOT_DIR/$APP_NAME.app"
@@ -39,7 +41,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << EOF
     <key>CFBundleVersion</key>
     <string>$BUILD_NUMBER</string>
     <key>LSMinimumSystemVersion</key>
-    <string>15.0</string>
+    <string>${MIN_MACOS}</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSHighResolutionCapable</key>
@@ -51,6 +53,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << EOF
 EOF
 
 swiftc \
+    -target "$(uname -m)-apple-macos${MIN_MACOS}" \
     -parse-as-library \
     -O \
     -framework AppKit \
