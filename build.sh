@@ -5,6 +5,8 @@ ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="GlanceTranslate"
 APP_BUNDLE="/Applications/$APP_NAME.app"
 SRC_DIR="$ROOT_DIR/Sources"
+# Headless TranslationSession(installedSource:target:) requires macOS 26.
+MIN_MACOS="26.0"
 
 # Remove any stale workspace copy so macOS TCC only sees a single bundle path
 rm -rf "$ROOT_DIR/$APP_NAME.app"
@@ -14,7 +16,7 @@ sleep 0.2
 echo "Building $APP_NAME into $APP_BUNDLE..."
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
-cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
+cat > "$APP_BUNDLE/Contents/Info.plist" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -36,7 +38,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
-    <string>15.0</string>
+    <string>${MIN_MACOS}</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSHighResolutionCapable</key>
@@ -48,6 +50,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
 EOF
 
 swiftc \
+    -target "$(uname -m)-apple-macos${MIN_MACOS}" \
     -parse-as-library \
     -O \
     -framework AppKit \
