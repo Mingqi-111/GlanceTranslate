@@ -5,6 +5,9 @@ ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="GlanceTranslate"
 APP_BUNDLE="/Applications/$APP_NAME.app"
 SRC_DIR="$ROOT_DIR/Sources"
+# Version can be overridden (e.g. by CI from a git tag): APP_VERSION=1.2.0 ./build.sh
+APP_VERSION="${APP_VERSION:-1.0.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-1}"
 # Headless TranslationSession(installedSource:target:) requires macOS 26.
 MIN_MACOS="26.0"
 
@@ -34,9 +37,9 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>$APP_VERSION</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>$BUILD_NUMBER</string>
     <key>LSMinimumSystemVersion</key>
     <string>${MIN_MACOS}</string>
     <key>LSUIElement</key>

@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build and upload, e.g. v1.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package and publish
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Build app with tag version
+        run: |
+          export APP_VERSION="${TAG#v}"
+          export BUILD_NUMBER="${{ github.run_number }}"
+          ./build.sh
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/GlanceTranslate.app/Contents/Info.plist
+
+      - name: Package DMG and ZIP
+        run: ./package_release.sh "$TAG"
+
+      - name: Checksums
+        run: |
+          cd dist
+          shasum -a 256 *.dmg *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload to GitHub Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.dmg dist/*.zip dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" dist/*.dmg dist/*.zip dist/SHA256SUMS.txt \
+              --title "GlanceTranslate $TAG" --generate-notes
+          fi
+
+      - name: Keep artifacts on the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlanceTranslate-${{ env.TAG }}
+          path: dist/
